@@ -22,7 +22,7 @@ Manual IPv4 subnetting and Variable Length Subnet Mask (VLSM) calculations are t
 | Member | Tasks |
 |--------|-------|
 | Irsyad Akbar - 5025251243 | Requirements, Design (CLI and Subnet Calculator), Code (Subnet Calculator and Host Requirement Calculator), Testing |
-| Matthew Adrian Putra | Use Case, Design (VLSM Algorithm and IP Checker), Code (VLSM Calculator and IP Membership Checker), Testing |
+| Matthew Adrian Putra - 5025251252 | Use Case, Design (VLSM Algorithm and IP Checker), Code (VLSM Calculator and IP Membership Checker), Testing |
 | Both | Plan, Review, Code Integration, Final Testing, Presentation |
 
 ## Schedule
