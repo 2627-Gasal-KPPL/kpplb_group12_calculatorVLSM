@@ -402,27 +402,27 @@ if __name__ == "__main__":
 
 ### 6.2 Function Responsibilities
 
-| Function | Job | Requirement | Owner |
-|---|---|:---:|---|
-| `main()` | Run the application loop and dispatch the selected menu option. | R1–R4 | Both |
-| `show_banner()` | Display the large VLSMCLI wordmark and tagline. | R1–R4 | Member A |
-| `display_menu()` | Display the formatted main menu. | R1–R4 | Member A |
-| `show_subnet_result()` | Present the subnet calculation result. | R1 | Member A |
-| `render_binary_breakdown()` | Optionally display the address, subnet mask, and network address in binary, with network bits and host bits distinguished. | R1 | Member A |
-| `show_host_requirement_result()` | Present the recommended prefix and host capacity. | R2 | Member A |
-| `show_vlsm_result()` | Present the VLSM allocation table and summary. | R3 | Member B |
-| `render_allocation_bar()` | Visualize allocated and free address space as a proportional bar. | R3 | Member B |
-| `render_allocation_tree()` | Visualize the parent network's CIDR splits, allocated subnets, and free blocks. | R3 | Member B |
-| `show_ip_membership_result()` | Present the IP membership result. | R4 | Member B |
-| `show_error()` | Display readable validation and calculation errors. | R1–R4 | Both |
-| `parse_ipv4_address()` | Validate and parse an IPv4 address. | R1, R4 | Both |
-| `parse_cidr()` | Validate and parse an IPv4 address with a CIDR prefix. | R1, R3, R4 | Both |
+| Function | Job | Requirement | 
+|---|---|:---:|
+| `main()` | Run the application loop and dispatch the selected menu option. | R1–R4 | 
+| `show_banner()` | Display the large VLSMCLI wordmark and tagline. | R1–R4 | 
+| `display_menu()` | Display the formatted main menu. | R1–R4 | 
+| `show_subnet_result()` | Present the subnet calculation result. | R1 | 
+| `render_binary_breakdown()` | Optionally display the address, subnet mask, and network address in binary, with network bits and host bits distinguished. | R1 | 
+| `show_host_requirement_result()` | Present the recommended prefix and host capacity. | R2 |
+| `show_vlsm_result()` | Present the VLSM allocation table and summary. | R3 | 
+| `render_allocation_bar()` | Visualize allocated and free address space as a proportional bar. | R3 | 
+| `render_allocation_tree()` | Visualize the parent network's CIDR splits, allocated subnets, and free blocks. | R3 | 
+| `show_ip_membership_result()` | Present the IP membership result. | R4 | 
+| `show_error()` | Display readable validation and calculation errors. | R1–R4 | 
+| `parse_ipv4_address()` | Validate and parse an IPv4 address. | R1, R4 | 
+| `parse_cidr()` | Validate and parse an IPv4 address with a CIDR prefix. | R1, R3, R4 |
 | `parse_positive_int()` | Validate a positive whole number. | R2, R3 | Both |
-| `parse_hosts_list()` | Validate a comma-separated list of host requirements. | R3 | Member B |
-| `calculate_subnet()` | Calculate network, mask, broadcast, usable range, and host capacity. | R1, R3 | Member A |
-| `find_prefix_for_hosts()` | Find the smallest subnet that supports the requested usable hosts. | R2, R3 | Member A |
-| `allocate_vlsm()` | Allocate non-overlapping subnets inside a parent network. | R3 | Member B |
-| `ip_in_subnet()` | Check whether an IPv4 address belongs to a subnet. | R4 | Member B |
+| `parse_hosts_list()` | Validate a comma-separated list of host requirements. | R3 | 
+| `calculate_subnet()` | Calculate network, mask, broadcast, usable range, and host capacity. | R1, R3 | 
+| `find_prefix_for_hosts()` | Find the smallest subnet that supports the requested usable hosts. | R2, R3 | 
+| `allocate_vlsm()` | Allocate non-overlapping subnets inside a parent network. | R3 | 
+| `ip_in_subnet()` | Check whether an IPv4 address belongs to a subnet. | R4 | 
 
 ### 6.3 Integration and Shared Responsibilities
 
