@@ -1,7 +1,5 @@
 # Design: VLSMCLI
 
-VLSMCLI is a Python command-line application for IPv4 subnet calculation and VLSM allocation. This document defines its menu, terminal interface, input/output, calculation rules, data storage, and source-code structure.
-
 ## 1. Commands or Menus
 
 VLSMCLI runs in a terminal. The user selects one of the four features from the main menu.
@@ -78,35 +76,7 @@ The design assumes a dark terminal theme. Rich detects the terminal's available 
 
 Color is never the only way to communicate a status. Status messages also use a symbol and descriptive text.
 
-### 2.3 UI/UX Principles Applied
-
-The interface follows the UI/UX principles covered in the course material.
-
-| Principle | Application in VLSMCLI |
-|---|---|
-| Visual hierarchy | The large application title is most prominent, followed by section headings, menu options, and result details. |
-| Consistency | The same labels, table structure, spacing, and status colors are used across all features. |
-| Contrast | Important text and values use clear foreground colors against the terminal background. |
-| Grouping and alignment | Related inputs and outputs are grouped in panels; values are aligned in tables. |
-| Whitespace | Spacing separates the welcome screen, menu, input prompts, and results. |
-| Typography | A monospace terminal font is retained; ASCII art, bold text, and dim hints create hierarchy. |
-| Colour | A small palette is used consistently; errors and success states also include symbols and text. |
-| Accessibility | The application avoids color-only status, uses descriptive labels, and provides readable text output without decorative symbols being essential. |
-
-### 2.4 UX Behavior
-
-- Use familiar networking terms such as **Parent Network**, **Required Hosts**, **Subnet Mask**, **Broadcast Address**, and **Usable Host Range**.
-- Show an input example beside or below each prompt so users do not need to memorize formats.
-- Validate input before performing a calculation or allocating subnets.
-- Show errors in plain language and explain the expected input where possible.
-- Return to the main menu after each feature so the user can continue or exit.
-- Use a success message after a completed calculation. Do not show a fake progress animation for calculations that finish immediately.
-- For R1, show the main subnet result first and offer the Binary Breakdown as an optional detail. Keep it hidden unless the user asks to see it (progressive disclosure).
-- Do not display partial VLSM results if the requested subnets do not fit in the parent network.
-
-These behaviors support visibility of system status, consistency, error prevention, recognition rather than recall, user control, and help users recover from errors.
-
-### 2.5 VLSM Allocation Visualizations (R3)
+### 2.3 VLSM Allocation Visualizations (R3)
 
 After a successful VLSM allocation, the application displays the exact allocation table followed by two visual summaries:
 
@@ -163,7 +133,7 @@ Example:
 
 The tree is generated from the final allocation results. Each split divides one CIDR block into two equal child blocks with a prefix one bit longer. A branch is marked as allocated when it exactly matches an allocated subnet; a branch with no allocated subnet inside it is marked as free. The tree is a static terminal view, not an interactive expand/collapse control.
 
-### 2.6 Optional Binary Breakdown (R1)
+### 2.4 Optional Binary Breakdown (R1)
 
 The Subnet Calculator provides an optional **Binary Breakdown** after showing the main subnet result. It explains how the entered IPv4 address and subnet mask produce the network address.
 
@@ -492,10 +462,3 @@ Expected input errors are shown as a styled message with an error symbol and a s
 | R2 | UC2: Find Subnet for Host Requirement | `2` | `find_prefix_for_hosts()` | `show_host_requirement_result()` |
 | R3 | UC3: Allocate VLSM Subnets | `3` | `allocate_vlsm()` | `show_vlsm_result()`, `render_allocation_bar()`, `render_allocation_tree()` |
 | R4 | UC4: Check IP Membership | `4` | `ip_in_subnet()` | `show_ip_membership_result()` |
-
-## 9. References
-
-- Final Project Guide, Step 4: Design, pp. 13–14; Step 5: Code, p. 15.
-- *Introduction to UI/UX Design*, Software Engineering Lab, Informatics Department, Institut Teknologi Sepuluh Nopember.
-- Rich documentation: [Introduction](https://rich.readthedocs.io/en/stable/introduction.html), [Console API](https://rich.readthedocs.io/en/stable/console.html), [Text](https://rich.readthedocs.io/en/stable/text.html), [Panel](https://rich.readthedocs.io/en/stable/panel.html), [Table](https://rich.readthedocs.io/en/stable/tables.html), and [Tree](https://rich.readthedocs.io/en/stable/tree.html).
-- Python documentation: [`ipaddress` module](https://docs.python.org/3/library/ipaddress.html).
