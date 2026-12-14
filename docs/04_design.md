@@ -143,8 +143,8 @@ The breakdown is hidden by default. After the main result, the application asks:
 Show binary breakdown? [y/N]:
 ```
 
-- If the user enters `y`, the application displays the binary breakdown.
-- If the user enters `n` or presses Enter, the application skips the breakdown and returns to the main menu.
+- If the user enters `y` or `yes`, the application display the binary breakdown.
+- If the user enters `n`, `no`, or presses Enter, the application skips the breakdown and returns to the main menu. Pressing Enter uses the default No option.
 - The breakdown is a static explanation. Selecting individual bits or showing interactive bit weights is outside the project scope.
 
 Example for `192.168.1.37/26`:
@@ -194,7 +194,7 @@ Usable Hosts   : 62
 
 The application calculates and displays the subnet information for the entered address and prefix.
 
-After displaying the main result, the application asks whether the user wants to see the optional Binary Breakdown described in Section 2.6. The user can skip it without losing or changing the calculation result.
+After displaying the main result, the application asks whether the user wants to see the optional Binary Breakdown described in Section 2.4. The user can skip it without losing or changing the calculation result.
 
 ### 3.2 Find Subnet for Host Requirement (R2)
 
@@ -237,7 +237,7 @@ The application sorts host requirements from largest to smallest before allocati
 
 If the entered parent network contains host bits, the application normalizes it to its network address and informs the user. For example, `192.168.10.5/24` is treated as `192.168.10.0/24`.
 
-After successful allocation, the application displays the allocation summary, bar, and split tree described in Section 2.5.
+After successful allocation, the application displays the allocation summary, bar, and split tree described in Section 2.3.
 
 ### 3.4 Check IP Membership (R4)
 
@@ -352,15 +352,17 @@ The field names and value types must remain consistent across the related functi
 
 These examples describe temporary Python data structures; they are not JSON files written to disk. IPv4 calculations use Python's `ipaddress` module, and results are formatted as dotted-decimal strings for display.
 
+
 ## 6. Code Structure
 
-The application uses **one Python source file: `src/vlsmcli.py`**. All features are implemented as separate, clearly named functions in that file. This follows the Final Project Guide's example structure (`src/todo.py`) and its instruction to split code into functions. The guide provides an example rather than an explicit ban on multiple source files; this project chooses one source file to keep the implementation and integration simple.
+The application uses a modular structure consisting of six Python source files inside the `src/` directory. Each module has a specific responsibility, making the application easier to understand, maintain, test, and integrate.
 
-The project documents remain separate files as required by the repository structure. Only the Python application code is kept in one file.
+### 6.1 Project Structure
+
+The project repository is organized as follows:
 
 ```text
-project/
-├── README.md
+FP_KPPL/
 ├── docs/
 │   ├── 01_plan.md
 │   ├── 02_requirements.md
@@ -368,72 +370,114 @@ project/
 │   │   ├── use_case_diagram.png
 │   │   └── use_cases.md
 │   ├── 04_design.md
-│   ├── 05_testing.md
-│   └── slides.pdf
-└── src/
-    └── vlsmcli.py
+│   └── 05_testing.md
+├── src/
+│   ├── main.py
+│   ├── ui.py
+│   ├── validators.py
+│   ├── subnet_calc.py
+│   ├── vlsm.py
+│   └── ip_checker.py
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── setup.bat
+└── run.bat
 ```
 
-`ipaddress` is part of Python's standard library. `rich` is the only third-party runtime dependency. The README must explain how to install it and run the application:
+The `src/` directory contains the six application modules. Project documentation and supporting execution files are stored separately in the repository root and `docs/` directory.
 
-```bash
-python -m pip install rich
-python src/vlsmcli.py
+### 6.2 Module Responsibilities
+
+| Module | Responsibility |
+|---|---|
+| `main.py` | Controls the application flow, displays the menu through the UI module, collects feature inputs, and connects validation, calculation, and presentation functions. |
+| `ui.py` | Handles terminal presentation using Rich, including the banner, menu, prompts, result tables, error messages, Binary Breakdown, Allocation Bar, and Split Tree. |
+| `validators.py` | Validates and parses IPv4 addresses, CIDR prefixes, positive integers, and comma-separated host requirements. |
+| `subnet_calc.py` | Performs IPv4 subnet calculations and determines the smallest subnet prefix for a required number of usable hosts. |
+| `vlsm.py` | Allocates non-overlapping subnet blocks within a parent network according to host requirements. |
+| `ip_checker.py` | Checks whether an IPv4 address belongs to a specified subnet. |
+
+The modules work together through function calls and shared data structures. The application does not use a database or persistent calculation storage.
+
+### 6.3 Function Responsibilities
+
+The main functions are organized according to their respective modules.
+
+| Function | Module | Responsibility | Requirement |
+|---|---|---|---|
+| `main()` | `main.py` | Runs the application loop and handles menu selection. | R1–R4 |
+| `_run_subnet_calculator()` | `main.py` | Connects input validation, subnet calculation, and result presentation. | R1 |
+| `_run_host_requirement_calculator()` | `main.py` | Connects host input validation, prefix calculation, and result presentation. | R2 |
+| `_run_vlsm_allocator()` | `main.py` | Connects parent-network validation, host-list parsing, VLSM allocation, and result presentation. | R3 |
+| `_run_ip_membership_checker()` | `main.py` | Connects IP validation, subnet validation, membership checking, and result presentation. | R4 |
+| `display_menu()` | `ui.py` | Displays the main menu. | R1–R4 |
+| `show_banner()` | `ui.py` | Displays the application banner. | R1–R4 |
+| `prompt_input()` | `ui.py` | Receives user input through the terminal. | R1–R4 |
+| `prompt_yes_no()` | `ui.py` | Handles the optional Binary Breakdown confirmation. | R1 |
+| `show_subnet_result()` | `ui.py` | Displays subnet calculation results. | R1 |
+| `render_binary_breakdown()` | `ui.py` | Displays the optional binary representation of the address, subnet mask, and network address. | R1 |
+| `show_host_requirement_result()` | `ui.py` | Displays the recommended subnet prefix and host capacity. | R2 |
+| `show_vlsm_result()` | `ui.py` | Displays VLSM allocation results and summary. | R3 |
+| `render_allocation_bar()` | `ui.py` | Visualizes allocated and free address space. | R3 |
+| `render_allocation_tree()` | `ui.py` | Displays the hierarchical subnet allocation structure. | R3 |
+| `show_ip_membership_result()` | `ui.py` | Displays the IP membership checking result. | R4 |
+| `show_error()` | `ui.py` | Displays input validation and calculation errors. | R1–R4 |
+| `parse_ipv4_address()` | `validators.py` | Validates and parses an IPv4 address. | R1, R4 |
+| `parse_cidr()` | `validators.py` | Validates and parses an IPv4 address with a CIDR prefix. | R1, R3, R4 |
+| `parse_positive_int()` | `validators.py` | Validates a positive whole number. | R2, R3 |
+| `parse_hosts_list()` | `validators.py` | Validates comma-separated host requirements. | R3 |
+| `calculate_subnet()` | `subnet_calc.py` | Calculates network, subnet mask, broadcast, usable range, and address capacity. | R1, R3 |
+| `find_prefix_for_hosts()` | `subnet_calc.py` | Finds the smallest subnet prefix that supports the required usable hosts. | R2, R3 |
+| `allocate_vlsm()` | `vlsm.py` | Allocates non-overlapping subnets within a parent network. | R3 |
+| `ip_in_subnet()` | `ip_checker.py` | Checks whether an IPv4 address belongs to a specified subnet. | R4 |
+
+### 6.4 Inter-Module Workflow
+
+Each feature follows a similar processing sequence:
+
+1. **Input:** The user selects a feature and enters the required information through the terminal.
+2. **Validation:** `main.py` calls the appropriate functions from `validators.py` to validate and parse the input.
+3. **Calculation:** The application calls the corresponding calculation module.
+4. **Presentation:** The `ui.py` module displays the results using Rich components.
+5. **Return:** After the operation finishes, the application returns to the main menu.
+
+The feature workflows are connected as follows:
+
+- **R1:** `main.py` → `validators.py` → `subnet_calc.py` → `ui.py`. The Binary Breakdown is displayed only when requested.
+- **R2:** `main.py` → `validators.py` → `subnet_calc.py` → `ui.py`.
+- **R3:** `main.py` → `validators.py` → `vlsm.py` → `ui.py`. The allocation table, Allocation Bar, and Split Tree are displayed after successful allocation.
+- **R4:** `main.py` → `validators.py` → `ip_checker.py` → `ui.py`.
+
+The `main()` function handles expected `ValueError` exceptions and displays the corresponding error message through `ui.show_error()`. This allows the application to return to the main menu after an invalid input without terminating the application.
+
+### 6.5 Dependency and Execution Files
+
+The project also contains supporting files required to prepare and run the application.
+
+| File | Responsibility |
+|---|---|
+| `requirements.txt` | Lists the third-party Python dependencies required by the application. |
+| `setup.bat` | Creates the project virtual environment if necessary and installs dependencies from `requirements.txt`. |
+| `run.bat` | Runs `src/main.py` using the Python interpreter inside the project virtual environment. |
+| `.gitignore` | Excludes local and temporary files, such as `.venv/` and `__pycache/`, from Git tracking. |
+
+The `requirements.txt` file contains:
+
+```text
+rich>=13.0
 ```
 
-### 6.1 Function Organization
+The Rich library is used to format terminal output, including tables, panels, prompts, and visualizations. Python's `ipaddress` module is part of the standard library and does not require a separate installation.
 
-The functions in `vlsmcli.py` should be grouped with clear comment headings:
+The application can be prepared and executed on Windows using the following sequence:
 
-1. Imports and Rich console setup.
-2. User-interface functions.
-3. Input-validation functions.
-4. Subnet and host-requirement calculation functions.
-5. VLSM allocation functions.
-6. IP membership function.
-7. Main menu and application entry point.
+1. Run `setup.bat` to create the virtual environment and install dependencies.
+2. Run `run.bat` to start the application.
+3. The application starts through `src/main.py`.
 
-The file ends with the standard entry-point check:
+These supporting files handle environment preparation and application execution. They do not contain the subnet calculation or VLSM allocation logic.
 
-```python
-if __name__ == "__main__":
-    main()
-```
-
-### 6.2 Function Responsibilities
-
-| Function | Job | Requirement | 
-|---|---|:---:|
-| `main()` | Run the application loop and dispatch the selected menu option. | R1–R4 | 
-| `show_banner()` | Display the large VLSMCLI wordmark and tagline. | R1–R4 | 
-| `display_menu()` | Display the formatted main menu. | R1–R4 | 
-| `show_subnet_result()` | Present the subnet calculation result. | R1 | 
-| `render_binary_breakdown()` | Optionally display the address, subnet mask, and network address in binary, with network bits and host bits distinguished. | R1 | 
-| `show_host_requirement_result()` | Present the recommended prefix and host capacity. | R2 |
-| `show_vlsm_result()` | Present the VLSM allocation table and summary. | R3 | 
-| `render_allocation_bar()` | Visualize allocated and free address space as a proportional bar. | R3 | 
-| `render_allocation_tree()` | Visualize the parent network's CIDR splits, allocated subnets, and free blocks. | R3 | 
-| `show_ip_membership_result()` | Present the IP membership result. | R4 | 
-| `show_error()` | Display readable validation and calculation errors. | R1–R4 | 
-| `parse_ipv4_address()` | Validate and parse an IPv4 address. | R1, R4 | 
-| `parse_cidr()` | Validate and parse an IPv4 address with a CIDR prefix. | R1, R3, R4 |
-| `parse_positive_int()` | Validate a positive whole number. | R2, R3 | Both |
-| `parse_hosts_list()` | Validate a comma-separated list of host requirements. | R3 | 
-| `calculate_subnet()` | Calculate network, mask, broadcast, usable range, and host capacity. | R1, R3 | 
-| `find_prefix_for_hosts()` | Find the smallest subnet that supports the requested usable hosts. | R2, R3 | 
-| `allocate_vlsm()` | Allocate non-overlapping subnets inside a parent network. | R3 | 
-| `ip_in_subnet()` | Check whether an IPv4 address belongs to a subnet. | R4 | 
-
-### 6.3 Integration and Shared Responsibilities
-
-- Member A implements the welcome screen, main menu, subnet calculator, host-requirement calculator, and binary breakdown functions.
-- Member B implements the VLSM allocator, allocation bar, split tree, and IP membership checker functions.
-- Both members agree on the shared input-validation functions and the subnet-result data format before integration.
-- `allocate_vlsm()` reuses `parse_cidr()`, `parse_hosts_list()`, `find_prefix_for_hosts()`, and `calculate_subnet()` from the same file.
-- `ip_in_subnet()` reuses `parse_ipv4_address()` and `parse_cidr()` from the same file.
-- Both members review and test the complete `vlsmcli.py` file after integration.
-
-To reduce merge conflicts, each member should edit only their assigned function groups. Shared functions and the `main()` integration are reviewed together. The final repository contains one application source file, `src/vlsmcli.py`.
 
 ## 7. Input Error Handling
 
@@ -454,11 +498,27 @@ The application validates all user input before calculation. It displays a clear
 
 Expected input errors are shown as a styled message with an error symbol and a short correction hint. A Python traceback is not shown for normal invalid user input.
 
+
 ## 8. Requirement Traceability
 
-| Requirement | Use Case | Menu | Calculation Function | Presentation |
-|:---:|---|:---:|---|---|
-| R1 | UC1: Calculate Subnet | `1` | `calculate_subnet()` | `show_subnet_result()`, optional `render_binary_breakdown()` |
-| R2 | UC2: Find Subnet for Host Requirement | `2` | `find_prefix_for_hosts()` | `show_host_requirement_result()` |
-| R3 | UC3: Allocate VLSM Subnets | `3` | `allocate_vlsm()` | `show_vlsm_result()`, `render_allocation_bar()`, `render_allocation_tree()` |
-| R4 | UC4: Check IP Membership | `4` | `ip_in_subnet()` | `show_ip_membership_result()` |
+The following table connects each functional requirement to its corresponding use case, application workflow, calculation module, presentation functions, and test cases.
+
+| Requirement | Use Case | Menu | Main Workflow | Core Logic | Presentation | Test Cases |
+|---|---|---|---|---|---|---|
+| R1 | UC1: Calculate Subnet | `1` | `_run_subnet_calculator()` | `parse_cidr()`, `calculate_subnet()` | `show_subnet_result()`, optional `render_binary_breakdown()` | T01–T09, T40–T43, T45 |
+| R2 | UC2: Find Subnet for Host Requirement | `2` | `_run_host_requirement_calculator()` | `parse_positive_int()`, `find_prefix_for_hosts()` | `show_host_requirement_result()` | T10–T20, T45 |
+| R3 | UC3: Allocate VLSM Subnets | `3` | `_run_vlsm_allocator()` | `parse_cidr()`, `parse_hosts_list()`, `allocate_vlsm()` | `show_vlsm_result()`, `render_allocation_bar()`, `render_allocation_tree()` | T21–T30, T45 |
+| R4 | UC4: Check IP Membership | `4` | `_run_ip_membership_checker()` | `parse_ipv4_address()`, `parse_cidr()`, `ip_in_subnet()` | `show_ip_membership_result()` | T31–T37, T45 |
+
+The test case IDs refer to the actual test records documented in `docs/05_testing.md`.
+
+Additional UI and system tests are also performed:
+
+- T38–T39: Invalid main menu input handling.
+- T44: Normal application exit.
+- T45: End-to-end integration of all four functional requirements.
+
+T45 verifies that R1, R2, R3, and R4 can be used sequentially in one application session.
+
+This traceability structure ensures that every functional requirement can be followed from its initial definition through its use case, design, implementation, and testing evidence.
+
