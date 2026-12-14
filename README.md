@@ -2,28 +2,14 @@
 
 **IPv4 Subnetting Toolkit — Calculate. Allocate. Understand.**
 
-VLSMCLI adalah aplikasi *command-line interface* (CLI) berbasis Python untuk membantu pengguna melakukan perhitungan subnet IPv4 dan membagi satu jaringan menjadi beberapa subnet menggunakan metode **Variable Length Subnet Mask (VLSM)**.
+VLSMCLI adalah aplikasi CLI berbasis Python untuk membantu pengguna melakukan perhitungan subnet IPv4 dan membagi satu jaringan menjadi beberapa subnet menggunakan metode **Variable Length Subnet Mask (VLSM)**. Pengguna bisa berinteraksi melalui terminal dengan memilih menu dan memasukkan alamat IPv4, prefix CIDR, atau kebutuhan jumlah host.
 
-Aplikasi ini dikembangkan sebagai Final Project KPPL. Pengguna berinteraksi melalui terminal dengan memilih menu dan memasukkan alamat IPv4, prefix CIDR, atau kebutuhan jumlah host.
+## Anggota Kelompok
 
-## Fitur Utama
-
-VLSMCLI menyediakan empat fitur utama yang sesuai dengan requirement proyek:
-
-| Menu | ID | Fitur | Deskripsi |
-|:---:|:---:|---|---|
-| `1` | R1 | **Subnet Calculator** | Menghitung network address, subnet mask, broadcast address, rentang IP yang dapat digunakan, total alamat, dan jumlah *usable hosts*. |
-| `2` | R2 | **Host Requirement** | Menentukan prefix CIDR terkecil yang dapat menampung jumlah *usable hosts* yang diminta. |
-| `3` | R3 | **VLSM Allocator** | Membagi *parent network* menjadi beberapa subnet yang tidak saling tumpang tindih berdasarkan kebutuhan host. Alokasi dilakukan dari kebutuhan terbesar ke terkecil. |
-| `4` | R4 | **IP Membership Checker** | Memeriksa apakah suatu alamat IPv4 termasuk ke dalam blok subnet tertentu. |
-| `0` | — | **Exit** | Menutup aplikasi. |
-
-### Fitur Tambahan
-
-- **Binary Breakdown** — menampilkan representasi biner alamat IPv4, subnet mask, dan network address. Bit jaringan dan bit host dibedakan dengan warna.
-- **Allocation Bar** — memberikan gambaran proporsi alamat yang telah dialokasikan dan alamat yang masih tersedia pada proses VLSM.
-- **VLSM Split Tree** — menampilkan proses pembagian blok CIDR, termasuk subnet yang dialokasikan dan blok yang masih tersedia.
-- **Input Validation** — memeriksa input pengguna dan menampilkan pesan kesalahan yang mudah dipahami agar input yang tidak valid tidak menyebabkan aplikasi berhenti secara tiba-tiba.
+| Nama | NRP |
+|---|---|
+| Irsyad Akbar | 5025251243 |
+| Matthew Adrian Putra | 5025251252 |
 
 ## Persyaratan Sistem
 
@@ -42,8 +28,6 @@ Dependency pihak ketiga yang digunakan tercantum dalam `requirements.txt`:
 | Package | Kegunaan |
 |---|---|
 | `rich>=13.0` | Membantu menampilkan antarmuka terminal berupa teks berwarna, panel, tabel, prompt, dan visualisasi. |
-
-Modul `ipaddress` dan `collections.abc` yang digunakan aplikasi merupakan bagian dari *Python Standard Library*, sehingga tidak perlu dipasang secara terpisah.
 
 ## Cara Instalasi dan Menjalankan Aplikasi
 
@@ -237,23 +221,6 @@ Result     : IP does not belong to this subnet.
 
 Alamat `192.168.1.70` berada di luar blok `192.168.1.0/26`, sehingga hasil pemeriksaan menyatakan bahwa alamat tersebut tidak termasuk ke dalam subnet.
 
-## Validasi Input dan Penanganan Kesalahan
-
-Aplikasi memvalidasi input sebelum melakukan perhitungan. Jika input tidak sesuai, pesan kesalahan ditampilkan dan aplikasi kembali ke menu utama.
-
-| Kondisi | Pesan yang ditampilkan |
-|---|---|
-| Input kosong | `Input cannot be empty` |
-| Format subnet/CIDR tidak sesuai | `Invalid subnet. Use the format 192.168.1.0/24` |
-| Alamat IPv4 tidak valid | `Invalid IPv4 address` |
-| Prefix di luar `/1` sampai `/30` atau bukan angka | `Invalid prefix. Enter a number from 1 to 30` |
-| Jumlah host bukan angka | `Please enter a number` |
-| Jumlah host nol atau negatif | `Number of hosts must be at least 1` |
-| Elemen daftar kebutuhan host tidak valid | `Host requirements must be positive numbers` |
-| Kapasitas parent network tidak mencukupi | `Not enough address space in the parent network` |
-| Kebutuhan host melebihi kapasitas maksimum | `Number of hosts is too large` |
-| Pilihan menu tidak tersedia | `Invalid menu option. Please select 0 to 4` |
-
 ## Batasan Aplikasi
 
 - Aplikasi hanya mendukung **IPv4**, bukan IPv6.
@@ -290,40 +257,6 @@ FP_KPPL/
     ├── vlsm.py
     └── ip_checker.py
 ```
-
-### Ringkasan Modul Program
-
-| File | Tanggung jawab |
-|---|---|
-| `src/main.py` | Menampilkan menu utama dan menghubungkan alur input, proses, serta output untuk fitur R1–R4. |
-| `src/ui.py` | Mengatur tampilan terminal menggunakan Rich, termasuk banner, menu, tabel hasil, prompt, Binary Breakdown, Allocation Bar, dan Split Tree. |
-| `src/validators.py` | Memvalidasi dan memproses input alamat IPv4, CIDR, jumlah host, serta daftar kebutuhan host. |
-| `src/subnet_calc.py` | Melakukan perhitungan subnet dan menentukan prefix terkecil berdasarkan kebutuhan host. |
-| `src/vlsm.py` | Mengalokasikan subnet VLSM yang tidak saling tumpang tindih di dalam parent network. |
-| `src/ip_checker.py` | Memeriksa apakah alamat IPv4 termasuk ke dalam subnet tertentu. |
-
-Folder `.venv` dibuat secara lokal oleh `setup.bat` dan tidak perlu dimasukkan ke repository.
-
-## Hasil Pengujian
-
-Pengujian dilakukan terhadap perhitungan subnet, kebutuhan host, alokasi VLSM, IP membership, validasi input, antarmuka, dan integrasi fitur.
-
-Berdasarkan dokumentasi [`docs/05_testing.md`](docs/05_testing.md):
-
-- **T01–T45:** 45 test case fungsional, UI, sistem, dan integrasi — **45 Pass, 0 Fail** pada Run 1.
-- **AV1:** Pass — verifikasi clean clone, nama modul `src/vlsm.py`, import modul, serta startup dan exit aplikasi.
-- **AV2:** Pass — instalasi dependency dari `requirements.txt` pada virtual environment baru dan verifikasi aplikasi dapat dijalankan.
-
-AV1 dan AV2 merupakan verifikasi tambahan untuk repository dan instalasi, sehingga dilaporkan terpisah dan tidak dihitung ke dalam 45 test case T01–T45. Detail input, expected result, actual result, dan hasil pengujian tersedia pada dokumen testing.
-
-## Anggota Kelompok
-
-| Nama | NRP |
-|---|---|
-| Irsyad Akbar | 5025251243 |
-| Matthew Adrian Putra | 5025251252 |
-
----
 
 **VLSMCLI — IPv4 Subnetting Toolkit**  
 *Calculate. Allocate. Understand.*
