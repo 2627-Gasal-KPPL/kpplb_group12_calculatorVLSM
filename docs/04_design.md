@@ -315,7 +315,7 @@ VLSMCLI uses **in-memory storage** only. Input values and calculation results ar
 
 ### 5.1 Shared Subnet Result
 
-The `calculate_subnet()` function returns one dictionary using the following field names. These names form the shared data contract between the subnet-calculation and VLSM-allocation functions in `vlsmcli.py`.
+The `calculate_subnet()` function in `subnet_calc.py` returns one dictionary using the following field names. This dictionary serves as the shared data format between the subnet calculation and VLSM allocation modules. The `allocate_vlsm()` function in `vlsm.py` reuses `calculate_subnet()` to generate the subnet details for each allocation.
 
 ```json
 {
